@@ -1,5 +1,7 @@
 # 🏀 WNBA Scout Dashboard
 
+![Dashboard Demo](assets/WNBADashboard.gif)
+
 A full-stack sports analytics dashboard designed to visualize, compare, and export WNBA player statistics. Built with a modern "Bento Grid" UI, this application allows scouts and fans to search for players, view career totals, compare head-to-head metrics, and generate downloadable PDF reports.
 
 ## ✨ Features
