@@ -240,3 +240,121 @@
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* Loading Spinner */
+.loader {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #ff5722; /* WNBA Orange */
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+    margin: 10px auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Compare Mode Toggle */
+.compare-controls {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.compare-btn {
+    background-color: #222;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.compare-btn:hover {
+    background-color: #ff5722;
+}
+
+.chart-container {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+/* NATIVE HEAD-TO-HEAD COMPARISON CHART */
+.compare-dashboard {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.compare-headers {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.p1-header h2 { color: #ff5722; margin: 0; text-align: left; }
+.p2-header h2 { color: #00bcd4; margin: 0; text-align: right; }
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.stat-name {
+    width: 90px;
+    text-align: center;
+    font-weight: 800;
+    color: #333;
+    font-size: 14px;
+}
+
+.bar-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+/* Left side pushes everything to the right (center line) */
+.bar-wrapper.left {
+    justify-content: flex-end;
+    padding-right: 15px;
+    border-right: 2px solid #ccc;
+}
+/* Right side pushes everything to the left (center line) */
+.bar-wrapper.right {
+    justify-content: flex-start;
+    padding-left: 15px;
+}
+
+.stat-bar {
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    color: white;
+    font-weight: bold;
+    padding: 0 10px;
+    transition: width 0.5s ease-in-out;
+    min-width: 45px; /* Ensures the number is always visible even if it's 0 */
+}
+
+.stat-bar.p1 {
+    background-color: #ff5722;
+    justify-content: flex-start; /* Text aligns to the outer edge */
+}
+.stat-bar.p2 {
+    background-color: #00bcd4;
+    justify-content: flex-end; /* Text aligns to the outer edge */
+}
