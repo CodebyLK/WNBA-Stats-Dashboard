@@ -46,6 +46,46 @@ def search_player(name):
         print(f"Search Error: {e}")
         return jsonify([])
 
+# --- NEW LEADERBOARD ROUTE ---
+@app.route('/api/leaderboard')
+def get_leaderboard():
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        # This calculates EFF dynamically for every player and sorts the top 10
+        query = """
+                SELECT TOP 10
+                    MAX(p.PLAYER_ID), 
+                p.PLAYER_NAME, 
+                MAX(t.TEAM_NAME),
+                (AVG(CAST(s.Points AS FLOAT)) + AVG(CAST(s.Rebounds AS FLOAT)) + AVG(CAST(s.Assists AS FLOAT)) + AVG(CAST(s.Steals AS FLOAT)) + AVG(CAST(s.Blocks AS FLOAT))) - ((AVG(CAST(s.Field_Goals_Attempted AS FLOAT)) - AVG(CAST(s.Field_Goals_Made AS FLOAT))) + AVG(CAST(s.Turnovers AS FLOAT))) as Efficiency,
+                AVG(CAST(s.Points AS FLOAT)) as PPG,
+                AVG(CAST(s.Rebounds AS FLOAT)) as RPG,
+                AVG(CAST(s.Assists AS FLOAT)) as APG
+                FROM dbo.Fact_Player_Stats s
+                    JOIN dbo.Dim_Players p ON LTRIM(RTRIM(CAST(s.PLAYER_ID AS VARCHAR(50)))) = LTRIM(RTRIM(CAST(p.PLAYER_ID AS VARCHAR(50))))
+                    JOIN dbo.Dim_Teams t ON p.TEAM_ID = t.TEAM_ID
+                GROUP BY p.PLAYER_NAME
+                ORDER BY Efficiency DESC \
+                """
+        cursor.execute(query)
+        results = []
+        for row in cursor.fetchall():
+            results.append({
+                "id": str(row[0]).strip(),
+                "name": row[1],
+                "team": row[2],
+                "efficiency": f"{row[3]:.1f}" if row[3] else "0.0",
+                "points": f"{row[4]:.1f}" if row[4] else "0.0",
+                "rebounds": f"{row[5]:.1f}" if row[5] else "0.0",
+                "assists": f"{row[6]:.1f}" if row[6] else "0.0"
+            })
+        conn.close()
+        return jsonify(results)
+    except Exception as e:
+        print(f"Leaderboard Error: {e}")
+        return jsonify([])
+
 @app.route('/api/player-seasons/<player_id>')
 def get_player_seasons(player_id):
     clean_id = player_id.strip()
@@ -78,7 +118,6 @@ def player_stats(player_id):
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        # EXACT MATCH TO YOUR SCREENSHOT: No Free_Throws_Attempted
         query = """
                 SELECT
                     d.Game_Year,
@@ -109,19 +148,12 @@ def player_stats(player_id):
             conn.close()
             return jsonify({"error": "No stats found"}), 404
 
-        # Extract basic stats
         pts, reb, ast = safe_float(row[1]), safe_float(row[2]), safe_float(row[3])
         stl, blk, tpm = safe_float(row[4]), safe_float(row[5]), safe_float(row[6])
+        fga, fgm, tov = safe_float(row[8]), safe_float(row[9]), safe_float(row[10])
 
-        # Extract advanced stats (Indices shifted because we removed FTA and FTM)
-        fga = safe_float(row[8])
-        fgm = safe_float(row[9])
-        tov = safe_float(row[10])
-
-        # Adjusted Efficiency Rating (Ignores missed free throws since data is missing)
         eff = (pts + reb + ast + stl + blk) - ((fga - fgm) + tov)
 
-        # Career Totals
         cursor.execute("""
                        SELECT SUM(Points), SUM(Rebounds), SUM(Assists), COUNT(GAME_ID)
                        FROM dbo.Fact_Player_Stats

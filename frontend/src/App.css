@@ -211,6 +211,84 @@ body {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* --- LEADERBOARD & NAVIGATION POLISH --- */
+.nav-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.view-toggles button {
+    background: transparent;
+    color: #94a3b8;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-right: 20px;
+    cursor: pointer;
+    padding-bottom: 5px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+}
+
+.view-toggles button.active {
+    color: var(--wnba-orange);
+    border-bottom: 2px solid var(--wnba-orange);
+}
+
+.export-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid var(--glass-border);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.export-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+.leaderboard-container {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 20px;
+    overflow: hidden;
+}
+
+.leaderboard-row {
+    display: grid;
+    grid-template-columns: 50px 2fr 1fr 1fr 1fr 1fr;
+    padding: 15px 20px;
+    align-items: center;
+    border-bottom: 1px solid var(--glass-border);
+    transition: background 0.2s;
+    cursor: pointer;
+}
+
+.leaderboard-row:hover { background: rgba(255, 255, 255, 0.05); }
+.leaderboard-header { font-weight: 800; color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; cursor: default; border-bottom: 2px solid var(--glass-border); }
+.leaderboard-header:hover { background: transparent; }
+
+.rank-circle {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #fff; font-size: 0.9rem;
+}
+
+.rank-1 .rank-circle { background: linear-gradient(135deg, #ffd700, #daa520); color: black; }
+.rank-2 .rank-circle { background: linear-gradient(135deg, #c0c0c0, #a9a9a9); color: black; }
+.rank-3 .rank-circle { background: linear-gradient(135deg, #cd7f32, #8b4513); color: white; }
+
+.eff-badge {
+    background: rgba(255, 87, 34, 0.2); color: var(--wnba-orange);
+    padding: 6px 12px; border-radius: 8px; font-weight: 800; border: 1px solid var(--wnba-orange);
+}
+
+
 /* =========================================
    📱 MOBILE RESPONSIVENESS (@media queries)
    ========================================= */
