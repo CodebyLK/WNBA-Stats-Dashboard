@@ -53,6 +53,7 @@ def get_leaderboard():
         conn = get_db_connection()
         cursor = conn.cursor()
         # This calculates EFF dynamically for every player and sorts the top 10
+        # This calculates EFF dynamically for the CURRENT season only and sorts the top 10
         query = """
                 SELECT TOP 10
                     MAX(p.PLAYER_ID), 
@@ -65,6 +66,9 @@ def get_leaderboard():
                 FROM dbo.Fact_Player_Stats s
                     JOIN dbo.Dim_Players p ON LTRIM(RTRIM(CAST(s.PLAYER_ID AS VARCHAR(50)))) = LTRIM(RTRIM(CAST(p.PLAYER_ID AS VARCHAR(50))))
                     JOIN dbo.Dim_Teams t ON p.TEAM_ID = t.TEAM_ID
+                    JOIN dbo.Fact_Games g ON s.GAME_ID = g.GAME_ID
+                    JOIN dbo.Dim_Dates d ON g.GAME_DATE = d.GAME_DATE
+                WHERE d.Game_Year = (SELECT MAX(Game_Year) FROM dbo.Dim_Dates)
                 GROUP BY p.PLAYER_NAME
                 ORDER BY Efficiency DESC \
                 """
