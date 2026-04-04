@@ -19,7 +19,13 @@ body {
 .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
 .title { font-size: 2.5rem; font-weight: 800; margin-bottom: 2rem; text-align: center; letter-spacing: -1px; }
 
-/* Search Bar Polish */
+/* --- SEARCH BAR & DROPDOWN POLISH --- */
+.search-container {
+    position: relative;
+    z-index: 1000;
+    margin-bottom: 40px; /* FIX 1: Added spacing between search bar and cards */
+}
+
 .search-input {
     width: 100%;
     padding: 16px 24px;
@@ -30,10 +36,43 @@ body {
     font-size: 1.1rem;
     backdrop-filter: blur(10px);
     transition: all 0.3s;
+    box-sizing: border-box;
 }
-.search-input:focus { outline: none; border-color: var(--wnba-orange); box-shadow: 0 0 20px rgba(255,87,34,0.2); }
 
-/* Bento Player Card */
+.search-input:focus {
+    outline: none;
+    border-color: var(--wnba-orange);
+    box-shadow: 0 0 20px rgba(255,87,34,0.2);
+}
+
+.results-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    margin-top: 10px;
+    z-index: 9999;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    max-height: 300px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.search-result-item {
+    padding: 15px 20px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--glass-border);
+    transition: background 0.2s;
+}
+
+.search-result-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* --- BENTO PLAYER CARD --- */
 .player-card {
     background: var(--glass);
     backdrop-filter: blur(12px);
@@ -48,11 +87,36 @@ body {
 .player-name { font-size: 2rem; margin: 0; font-weight: 800; }
 .team-name { color: #94a3b8; font-size: 1rem; margin: 4px 0 0 0; text-transform: uppercase; letter-spacing: 1px; }
 
+/* FIX 2: Custom Dropdown Styling to prevent washed-out OS look */
+.season-dropdown {
+    background: rgba(0, 0, 0, 0.4);
+    color: #f8fafc;
+    border: 1px solid var(--glass-border);
+    padding: 10px 16px;
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+}
+
+.season-dropdown:focus {
+    border-color: var(--wnba-orange);
+}
+
+.season-dropdown option {
+    background: #0f172a; /* Forces OS to use a solid dark background */
+    color: #f8fafc;
+    padding: 10px;
+}
+
 /* The Bento Grid */
 .bento-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(2, 100px);
+    grid-template-rows: repeat(3, 100px);
     gap: 15px;
 }
 
@@ -67,19 +131,37 @@ body {
     padding: 10px;
 }
 
-/* Hero Stat (Efficiency) */
+/* Efficiency Hero Box */
 .bento-item.hero {
     grid-column: span 2;
-    grid-row: span 2;
+    grid-row: span 3;
     background: linear-gradient(135deg, rgba(255, 87, 34, 0.2), transparent);
     border: 1px solid var(--wnba-orange);
 }
 
 .stat-value { font-size: 1.5rem; font-weight: 800; margin: 0; }
-.hero .stat-value { font-size: 3.5rem; color: var(--wnba-orange); }
+.hero .stat-value { font-size: 4rem; color: var(--wnba-orange); }
 .stat-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; margin-top: 4px; font-weight: 600; }
 
-/* Compare Chart Styles */
+/* --- COMPARE BUTTON & CHART --- */
+.compare-btn-container { text-align: center; margin: 30px 0; }
+
+.compare-btn {
+    background: linear-gradient(135deg, var(--wnba-orange), #ff784e);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    font-size: 1rem;
+    font-weight: 800;
+    border-radius: 12px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(255, 87, 34, 0.3);
+    transition: all 0.3s ease;
+}
+
+.compare-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 87, 34, 0.5); }
+
 .compare-dashboard {
     background: var(--glass);
     padding: 40px;
@@ -93,6 +175,35 @@ body {
 .stat-bar.p1 { background: var(--wnba-orange); justify-content: flex-end; }
 .stat-bar.p2 { background: var(--wnba-cyan); justify-content: flex-start; }
 .stat-label-center { width: 120px; text-align: center; font-weight: 700; font-size: 0.8rem; color: #94a3b8; }
+
+/* --- CAREER SECTION FIX --- */
+.career-section {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.career-title { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
+
+/* FIX 3: Grouped pills together on the left instead of spacing them out entirely */
+.career-flex {
+    display: flex;
+    justify-content: flex-start;
+    gap: 15px;
+}
+
+.career-pill {
+    background: rgba(255, 255, 255, 0.08); /* Slightly thicker background */
+    padding: 10px 24px; /* Chunkier padding */
+    border-radius: 100px;
+    display: flex;
+    gap: 12px;
+    font-size: 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.career-pill span:first-child { color: #94a3b8; font-weight: 600; }
+.career-pill span:last-child { color: #f8fafc; font-weight: 800; }
 
 .loader {
     width: 40px; height: 40px; border: 4px solid var(--glass); border-top-color: var(--wnba-orange);

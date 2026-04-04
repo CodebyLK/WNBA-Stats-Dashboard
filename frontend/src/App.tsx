@@ -5,6 +5,7 @@ interface Player {
     id: string;
     name: string;
     team: string;
+    season?: string;
     points?: string;
     rebounds?: string;
     assists?: string;
@@ -13,7 +14,12 @@ interface Player {
     tpm?: string;
     efficiency?: string;
     seasons?: string[];
-    season?: string;
+    career?: {
+        totalPoints: number;
+        totalRebs: number;
+        totalAsts: number;
+        totalGames: number;
+    };
 }
 
 function App() {
@@ -29,6 +35,8 @@ function App() {
             const res = await fetch(`http://localhost:5000/api/search-player/${val}`);
             const data = await res.json();
             setSearchResults(data);
+        } else {
+            setSearchResults([]);
         }
     };
 
@@ -36,10 +44,26 @@ function App() {
         setIsLoading(true);
         setSearchTerm('');
         setSearchResults([]);
-        const res = await fetch(`http://localhost:5000/api/player-stats/${player.id}`);
-        const stats = await res.json();
-        setSelectedPlayers(prev => [...prev, { ...player, ...stats }]);
-        setIsLoading(false);
+
+        try {
+            const statsRes = await fetch(`http://localhost:5000/api/player-stats/${player.id}`);
+            const statsData = await statsRes.json();
+
+            const seasonsRes = await fetch(`http://localhost:5000/api/player-seasons/${player.id}`);
+            const seasonsData = await seasonsRes.json();
+
+            setSelectedPlayers(prev => [...prev, { ...player, ...statsData, seasons: seasonsData }]);
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const updateSeason = async (playerId: string, year: string) => {
+        const res = await fetch(`http://localhost:5000/api/player-stats/${playerId}?season=${year}`);
+        const data = await res.json();
+        setSelectedPlayers(prev => prev.map(p => p.id === playerId ? { ...p, ...data } : p));
     };
 
     const renderBentoStat = (val: string | undefined, label: string, isHero = false) => (
@@ -69,28 +93,30 @@ function App() {
         <div className="container">
             <h1 className="title">WNBA <span style={{color: 'var(--wnba-orange)'}}>SCOUT</span></h1>
 
-            <input
-                className="search-input"
-                placeholder="Search players..."
-                value={searchTerm}
-                onChange={(e) => handleSearch(e.target.value)}
-            />
+            <div className="search-container">
+                <input
+                    className="search-input"
+                    placeholder="Search players (e.g. Clark, Stewart)..."
+                    value={searchTerm}
+                    onChange={(e) => handleSearch(e.target.value)}
+                />
 
-            {searchResults.length > 0 && (
-                <div style={{ background: 'var(--glass)', borderRadius: '12px', marginTop: '10px' }}>
-                    {searchResults.map(p => (
-                        <div key={p.id} onClick={() => addPlayer(p)} style={{ padding: '15px', cursor: 'pointer' }}>
-                            {p.name} - {p.team}
-                        </div>
-                    ))}
-                </div>
-            )}
+                {searchResults.length > 0 && (
+                    <div className="results-list">
+                        {searchResults.map(p => (
+                            <div key={p.id} onClick={() => addPlayer(p)} className="search-result-item">
+                                <strong>{p.name}</strong> <span style={{color: '#94a3b8', marginLeft: '10px'}}>{p.team}</span>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
 
             {isLoading && <div className="loader"></div>}
 
             {selectedPlayers.length === 2 && (
-                <div style={{ textAlign: 'center', margin: '30px 0' }}>
-                    <button className="compare-btn" onClick={() => setCompareMode(!compareMode)} style={{ padding: '12px 24px', borderRadius: '12px', background: 'var(--wnba-orange)', color: 'white', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}>
+                <div className="compare-btn-container">
+                    <button className="compare-btn" onClick={() => setCompareMode(!compareMode)}>
                         {compareMode ? "EXIT COMPARISON" : "COMPARE STATS"}
                     </button>
                 </div>
@@ -103,6 +129,7 @@ function App() {
                     {renderCompareRow("REBOUNDS", "rebounds", 15)}
                     {renderCompareRow("ASSISTS", "assists", 12)}
                     {renderCompareRow("STEALS", "steals", 5)}
+                    {renderCompareRow("BLOCKS", "blocks", 5)}
                 </div>
             ) : (
                 <div className="cards-container">
@@ -113,7 +140,18 @@ function App() {
                                     <h2 className="player-name">{player.name}</h2>
                                     <p className="team-name">{player.team}</p>
                                 </div>
-                                <button onClick={() => setSelectedPlayers(selectedPlayers.filter(p => p.id !== player.id))} style={{ background: 'none', border: 'none', color: '#666', fontSize: '1.5rem', cursor: 'pointer' }}>×</button>
+                                <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+                                    <select
+                                        className="season-dropdown"
+                                        value={player.season}
+                                        onChange={(e) => updateSeason(player.id, e.target.value)}
+                                    >
+                                        {player.seasons?.map(year => (
+                                            <option key={year} value={year}>{year} Season</option>
+                                        ))}
+                                    </select>
+                                    <button onClick={() => setSelectedPlayers(selectedPlayers.filter(p => p.id !== player.id))} style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: '2rem', cursor: 'pointer', lineHeight: '1' }}>×</button>
+                                </div>
                             </div>
 
                             <div className="bento-grid">
@@ -122,6 +160,17 @@ function App() {
                                 {renderBentoStat(player.rebounds, "Rebounds")}
                                 {renderBentoStat(player.assists, "Assists")}
                                 {renderBentoStat(player.tpm, "3PM")}
+                                {renderBentoStat(player.steals, "Steals")}
+                                {renderBentoStat(player.blocks, "Blocks")}
+                            </div>
+
+                            <div className="career-section">
+                                <p className="career-title">Career Totals — {player.career?.totalGames || 0} Games</p>
+                                <div className="career-flex">
+                                    <div className="career-pill"><span>PTS</span><span>{player.career?.totalPoints || 0}</span></div>
+                                    <div className="career-pill"><span>REB</span><span>{player.career?.totalRebs || 0}</span></div>
+                                    <div className="career-pill"><span>AST</span><span>{player.career?.totalAsts || 0}</span></div>
+                                </div>
                             </div>
                         </div>
                     ))}
