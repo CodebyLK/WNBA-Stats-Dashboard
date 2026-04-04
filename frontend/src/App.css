@@ -1,180 +1,242 @@
 /* General Layout */
+:root {
+    --primary-blue: #1e40af;
+    --bg-light: #f9fafb;
+    --border-color: #e5e7eb;
+}
+
 .container {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 40px 20px;
-  font-family: 'Inter', sans-serif;
-  text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    text-align: center;
+    background-color: var(--bg-light);
+    min-height: 100vh;
 }
 
 .title {
-  font-size: 2.5rem;
-  margin-bottom: 30px;
-  color: #1a1a1a;
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+    color: #111827;
+    font-weight: 800;
 }
 
-/* Search Bar */
+/* Search Bar & Dropdown Fix */
 .search-container {
-  position: relative;
-  margin-bottom: 50px;
+    position: relative;
+    margin-bottom: 50px;
+    z-index: 100; /* Ensures the search area sits above the cards */
 }
 
 .search-input {
-  width: 100%;
-  padding: 15px 20px;
-  font-size: 1.1rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    width: 100%;
+    padding: 15px 20px;
+    font-size: 1.1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: border-color 0.2s;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: var(--primary-blue);
 }
 
 .results-list {
-  position: absolute;
-  width: 100%;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 0 0 8px 8px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  z-index: 10;
-  text-align: left;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 9999; /* Absolute top layer for clickability */
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    list-style: none;
+    padding: 8px 0;
+    margin-top: 8px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    text-align: left;
 }
 
 .results-list li {
-  padding: 12px 20px;
-  cursor: pointer;
-  border-bottom: 1px solid #eee;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
 }
 
 .results-list li:hover {
-  background: #f8f9fa;
+    background: #eff6ff;
+    color: var(--primary-blue);
 }
 
 /* Player Cards */
 .cards-container {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+    position: relative;
+    z-index: 1; /* Lower than search container */
 }
 
 .player-card {
-  position: relative;  
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  padding: 24px;
-  width: 100%;
-  max-width: 500px;
-  text-align: left;
-  border: 1px solid #f0f0f0;
+    position: relative;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    padding: 24px;
+    width: 100%;
+    max-width: 550px;
+    text-align: left;
+    border: 1px solid var(--border-color);
 }
 
 .card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    padding-right: 30px; /* Space for delete button */
 }
 
 .player-info h2 {
-  margin: 0;
-  font-size: 1.6rem;
+    margin: 0;
+    font-size: 1.8rem;
+    color: #111827;
 }
 
 .team-name {
-  margin: 4px 0 0;
-  color: #666;
-  font-weight: 500;
+    margin: 4px 0 0;
+    color: #6b7280;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .season-dropdown {
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  background: #fafafa;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: #fdfdfd;
+    font-weight: 500;
+    cursor: pointer;
 }
 
-/* Stats Grid */
+/* Stats Grid & Efficiency Box */
 .stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 3 stats per row */
-  gap: 20px;
-  background: #f9f9f9;
-  padding: 20px;
-  border-radius: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4 columns for better balance */
+    gap: 12px;
+    background: #f3f4f6;
+    padding: 16px;
+    border-radius: 12px;
 }
 
 .stat-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #f0f0f0;
 }
 
-.stat-value {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #1a1a1a;
+/* Specific Style for Efficiency */
+.stat-box.efficiency {
+    background-color: #dbeafe; /* Blue background */
+    border-color: #93c5fd;
+    grid-column: span 1;
 }
 
-.stat-label {
-  font-size: 0.8rem;
-  color: #777;
-  text-transform: uppercase;
-  margin-top: 4px;
+.stat-box h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #111827;
 }
 
+.stat-box.efficiency h3 {
+    color: #1e40af;
+}
+
+.stat-box p {
+    margin: 2px 0 0;
+    font-size: 0.7rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+/* Career Totals */
 .career-totals {
-  margin-top: 20px;
-  padding-top: 15px;
-  border-top: 1px dashed #ddd;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--border-color);
 }
 
 .career-totals h4 {
-  margin: 0 0 10px 0;
-  font-size: 0.9rem;
-  color: #888;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+    margin: 0 0 12px 0;
+    font-size: 0.8rem;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
 .career-grid {
-  display: flex;
-  justify-content: space-between;
+    display: flex;
+    justify-content: space-between;
 }
 
 .career-item {
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }
 
 .career-item .label {
-  font-size: 0.7rem;
-  color: #aaa;
+    font-size: 0.7rem;
+    color: #9ca3af;
+    font-weight: 600;
 }
 
 .career-item .value {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #444;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #374151;
 }
 
+/* Delete Button */
 .delete-btn {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  background: none;
-  border: none;
-  color: #ff4d4d;
-  font-size: 1.5rem;
-  cursor: pointer;
-  line-height: 1;
-  padding: 0;
-  transition: transform 0.2s;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: #fee2e2;
+    border: none;
+    color: #ef4444;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    z-index: 2;
 }
 
 .delete-btn:hover {
-  transform: scale(1.2);
-  color: #cc0000;
+    background: #f87171;
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
