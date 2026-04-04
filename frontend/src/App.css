@@ -210,3 +210,68 @@ body {
     border-radius: 50%; animation: spin 1s linear infinite; margin: 20px auto;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* =========================================
+   📱 MOBILE RESPONSIVENESS (@media queries)
+   ========================================= */
+
+@media (max-width: 768px) {
+    /* Shrink outer padding to give cards more room */
+    .container {
+        padding: 20px 10px;
+    }
+
+    .title {
+        font-size: 2rem;
+    }
+
+    /* Stack the player name and the dropdown/delete buttons */
+    .card-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    /* Make the action buttons fill the width */
+    .card-header > div:nth-child(2) {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    /* Snap the 4-column grid down to a 2-column grid */
+    .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto; /* Let the height wrap naturally */
+    }
+
+    /* Make the Efficiency Hero span both columns at the top */
+    .bento-item.hero {
+        grid-column: span 2;
+        grid-row: auto;
+        padding: 30px 10px;
+    }
+
+    .hero .stat-value {
+        font-size: 3.5rem;
+    }
+
+    /* Stack the career pills so they don't squish */
+    .career-flex {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .career-pill {
+        justify-content: space-between; /* Pushes Label to left, Number to right */
+        padding: 12px 20px;
+    }
+
+    /* Shrink the center labels in the comparison chart */
+    .stat-label-center {
+        width: 70px;
+        font-size: 0.65rem;
+    }
+
+    .compare-dashboard {
+        padding: 20px 15px;
+    }
+}
